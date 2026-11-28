@@ -51,9 +51,10 @@ vim.o.winblend = 0
 
 vim.opt.clipboard:append('unnamedplus')
 
--- No pbcopy means a remote host (Rex Server over Tailscale, or SSH): copy to the local clipboard via OSC 52.
--- Paste from the unnamed register since Rex doesn't answer OSC 52 read requests (nvim would hang).
-if vim.fn.executable('pbcopy') == 0 then
+-- Inside Rex (local or remote host) or on a host without pbcopy (SSH): copy via OSC 52 so it lands on the
+-- viewing client's clipboard. Paste from the unnamed register since Rex doesn't answer OSC 52 read requests
+-- (nvim would hang); use Cmd+V for the system clipboard.
+if vim.env.TERM_PROGRAM == 'rex' or vim.fn.executable('pbcopy') == 0 then
   local osc52 = require('vim.ui.clipboard.osc52')
   local function paste()
     return { vim.fn.split(vim.fn.getreg(''), '\n'), vim.fn.getregtype('') }
