@@ -76,5 +76,8 @@
         }
       }
     }
+  },
+  "ask_user": {
+    "enabled": true
   }
 }
