@@ -292,6 +292,7 @@ JoJo.key.create_mode('panemux', {
       t = 'toggle float',
       n = 'new float',
       r = 'rename pane',
+      m = 'move pane',
     }
 
     rex.action({
@@ -330,6 +331,14 @@ JoJo.key.create_mode('panemux', {
 
         if args.action == panemux_keys.r then
           rex.client.queue('pane.rename')
+          return
+        end
+
+        if args.action == panemux_keys.m then
+          JoJo.float.create({
+            command = { 'pane-mux', 'move-pane', ctx.block_id },
+            block_id = ctx.block_id,
+          })
           return
         end
       end,
