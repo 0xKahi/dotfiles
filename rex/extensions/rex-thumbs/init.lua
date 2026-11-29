@@ -39,10 +39,19 @@ local DIM, MATCH, HINT, RESET = '\27[0;2m', '\27[0;32m', '\27[0;1;30;43m', '\27[
 -- each key to the thumbs_key action. When Lua removes the frame file, or a
 -- call fails, it puts the pane back where it was and stops. Its tab then
 -- closes. It needs only sh, stty, dd, od, tr, and cat.
+-- It starts in a background tab at a default size (80x24) and only gets
+-- the size of the pane after the swap, so it waits for that size (up to
+-- about 2s) before the first frame. Drawn earlier, the frame is clipped
+-- to 80x24 and the hints at the bottom of the screen never show.
 local picker_sh = [[
-frame=$1 session=$2 pane=$3
+frame=$1 session=$2 pane=$3 size="$4 $5"
 rex=${REX_BIN_DIR:+$REX_BIN_DIR/}rex
 stty raw -echo 2>/dev/null
+i=0
+while [ "$(stty size 2>/dev/null)" != "$size" ] && [ $i -lt 100 ]; do
+  sleep 0.02
+  i=$((i + 1))
+done
 cat "$frame" 2>/dev/null
 while [ -f "$frame" ]; do
   code=$(dd bs=1 count=1 2>/dev/null | od -An -tu1 | tr -d ' \n')
@@ -104,7 +113,7 @@ local function screen(block_id)
   for k = math.max(1, #all - size.rows + 1), #all do
     rows[#rows + 1] = all[k]
   end
-  return rows, matcher.join(rows, read_tail(block_id, size, true))
+  return rows, matcher.join(rows, read_tail(block_id, size, true)), size
 end
 
 -- The screen with the hints, as escape sequences. A hint covers the first
@@ -243,7 +252,7 @@ local function open(ctx, args)
     rex.block.call(terminal, 'write', { block_id = pane, data = '\27' })
     return nil
   end
-  local rows, groups = screen(pane)
+  local rows, groups, size = screen(pane)
   local texts, from = {}, {}
   for k, g in ipairs(groups) do
     texts[k], from[k] = g.text, g.at[1]
@@ -271,7 +280,17 @@ local function open(ctx, args)
       label = 'rex-thumbs',
       options = {
         shell = 'none',
-        command = { '/bin/sh', '-c', picker_sh, 'rex-thumbs', st.frame, ctx.session_id, pane },
+        command = {
+          '/bin/sh',
+          '-c',
+          picker_sh,
+          'rex-thumbs',
+          st.frame,
+          ctx.session_id,
+          pane,
+          tostring(size.rows),
+          tostring(size.columns),
+        },
       },
     }),
   })
