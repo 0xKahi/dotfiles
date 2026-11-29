@@ -1,7 +1,7 @@
 {
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-5",
-  "defaultThinkingLevel": "high",
+  "defaultThinkingLevel": "medium",
   "theme": "cyberpunk-theme",
   "lastChangelogVersion": "1.7.0",
   "hideThinkingBlock": false,
