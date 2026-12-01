@@ -624,6 +624,8 @@
 	<string>styling</string>
 	<key>Workspace.interfaceStyle</key>
 	<string>blendTheme</string>
+	<key>Workspace.launchKeyboardLayoutID</key>
+	<string>com.apple.keylayout.ABC</string>
 	<key>Workspace.lightThemeID</key>
 	<string>merino-light</string>
 	<key>Workspace.notificationPosition</key>
@@ -678,6 +680,8 @@
 	<true/>
 	<key>Workspace.terminalImproveTextContrast</key>
 	<false/>
+	<key>Workspace.terminalOptionKeyBehavior</key>
+	<string>actsAsAlt</string>
 	<key>Workspace.terminalPaddingColor</key>
 	<string>background</string>
 	<key>Workspace.terminalPaddingX</key>
@@ -701,7 +705,7 @@
 	<key>Workspace.usesStandardInactiveWindowPaneStyles</key>
 	<false/>
 	<key>rex.agents.names-sessions</key>
-	<true/>
+	<false/>
 	<key>rex.developer-mode-enabled</key>
 	<true/>
 	<key>rex.server.automatic-restart-enabled</key>

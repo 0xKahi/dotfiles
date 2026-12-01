@@ -1,6 +1,6 @@
 require('keybinds.application')
 require('keybinds.tmux')
 require('keybinds.resize-mode')
+require('keybinds.move-mode')
 require('keybinds.workmux')
 require('keybinds.pane-manage')
-require('keybinds.move-mode')
