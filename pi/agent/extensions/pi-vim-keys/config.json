@@ -23,9 +23,7 @@
     "<leader>ot": "app.thinking.toggle",
     "<leader>or": "pi.vimKeys.toggleRexMode",
     "<leader>m": "pi.vimKeys.event:pi-qol.model_select",
-    "<leader>oc": "pi.vimKeys.event:pi-qol.context_view",
-    "<leader>op": "pi.vimKeys.event:pi-arsenal.p2p_council",
-    "<leader>om": "pi.vimKeys.event:pi-arsenal.multiverse",
+    "<leader>oa": "pi.vimKeys.event:pi-arsenal.open_arsenal",
     "ctrl+t": "app.thinking.cycle",
     "ctrl+o": "app.tools.expand",
     "ctrl+w": "pi.vimKeys.altScreenMode"
