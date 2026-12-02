@@ -604,6 +604,10 @@
 	<string>custom-4CF5E09E-8C17-4785-AE63-3919BE3F95F3</string>
 	<key>Workspace.darkUsesExtendedThemePalette</key>
 	<true/>
+	<key>Workspace.experiments.isAdvancedAppearanceEnabled</key>
+	<true/>
+	<key>Workspace.experiments.reflectsHighlightedEdges</key>
+	<false/>
 	<key>Workspace.experiments.usesNewQuickSwitcher</key>
 	<true/>
 	<key>Workspace.floatingTaskbarCorner</key>
@@ -620,8 +624,12 @@
 		<string>splitDown</string>
 		<string>splitRight</string>
 	</array>
+	<key>Workspace.inactivePaneContentOpacity</key>
+	<real>1.0</real>
 	<key>Workspace.inactivePaneFadeMode</key>
 	<string>styling</string>
+	<key>Workspace.inactivePaneSurfaceOpacity</key>
+	<real>0.4472196691176471</real>
 	<key>Workspace.interfaceStyle</key>
 	<string>blendTheme</string>
 	<key>Workspace.launchKeyboardLayoutID</key>
@@ -634,6 +642,8 @@
 	<string>comfortable</string>
 	<key>Workspace.paneHeaderVisibility</key>
 	<string>onHover</string>
+	<key>Workspace.prefersSampledPaneRim</key>
+	<true/>
 	<key>Workspace.programActivityStatusPreferences</key>
 	<data>
 	eyJkb25lIjp7ImJhZGdlc0RvY2tJY29uIjp0cnVlLCJwbGF5c1NvdW5kIjp0cnVlLCJz
@@ -648,6 +658,8 @@
 	<true/>
 	<key>Workspace.showsPaneHeaders</key>
 	<false/>
+	<key>Workspace.showsSpecularHighlights</key>
+	<true/>
 	<key>Workspace.sidebarCollapsed</key>
 	<false/>
 	<key>Workspace.sidebarPosition</key>
@@ -700,10 +712,22 @@
 	<true/>
 	<key>Workspace.toolbarBehavior</key>
 	<string>alwaysShow</string>
-	<key>Workspace.usesPaneGlass</key>
+	<key>Workspace.usesAdvancedCustomization</key>
+	<true/>
+	<key>Workspace.usesInactiveWindowStyles</key>
 	<false/>
+	<key>Workspace.usesPaneGlass</key>
+	<true/>
 	<key>Workspace.usesStandardInactiveWindowPaneStyles</key>
 	<false/>
+	<key>Workspace.windowBlurPercent</key>
+	<integer>30</integer>
+	<key>Workspace.windowBrightnessPercent</key>
+	<integer>0</integer>
+	<key>Workspace.windowSaturationPercent</key>
+	<integer>100</integer>
+	<key>Workspace.windowTransparencyPercent</key>
+	<integer>0</integer>
 	<key>rex.agents.names-sessions</key>
 	<false/>
 	<key>rex.developer-mode-enabled</key>
