@@ -144,6 +144,10 @@
     "enabled": true,
     "layout": "inline"
   },
+  "better_session_tree": {
+    "enabled": true,
+    "layout": "inline"
+  },
   "workmux": {
     "enabled": true
   }
