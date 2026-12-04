@@ -1,0 +1,20 @@
+{
+  "featureFlags": {},
+  "profile": "custom",
+  "delivery": "skills",
+  "telemetry": {
+    "noticeSeen": true,
+    "anonymousId": "750dc533-0cef-4061-9f36-57a57c850449"
+  },
+  "workflows": [
+    "propose",
+    "explore",
+    "apply",
+    "update",
+    "sync",
+    "archive"
+  ],
+  "completionTipSeen": true,
+  "standaloneTipSeen": true,
+  "skillsScope": "project"
+}
