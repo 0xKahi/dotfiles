@@ -33,5 +33,22 @@ require('extensions.batch-commands').setup({
         { 'cd', '~/Desktop/code/jojo/jojo-root', '&&', 'jojo', 'wt', 'pull' },
       },
     },
+    openspec = {
+      description = 'Update openspec projects',
+      batch = function()
+        local result, err = rex.exec(
+          { '/bin/sh', '-c', 'jojo get openspec-proj' },
+          { env = { PATH = JoJo.rex.get_shell_path() }, stdin = '', timeout = 10 }
+        )
+        if not (result and result.ok) then
+          error('jojo get openspec-proj: ' .. tostring(err or (result and result.stderr)))
+        end
+        local cmds = {}
+        for dir in result.stdout:gmatch('[^\n]+') do
+          cmds[#cmds + 1] = { 'cd', "'" .. dir:gsub("'", "'\\''") .. "'", '&&', 'openspec', 'update' }
+        end
+        return cmds
+      end,
+    },
   },
 })

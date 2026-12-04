@@ -15,6 +15,7 @@
 --- })
 --- ```
 ---
+--- `batch` may also be a function returning the list; it is called each time the batch runs.
 --- Each batch entry is shell code: a list of words joined with spaces, or a plain string.
 --- Words are not quoted, so `&&`, `|`, `~` and `$VAR` work as in a shell.
 --- The float is snapped to the right edge (40% wide, full height), with one stacked pane per command.
@@ -26,7 +27,7 @@ local M = {}
 ---@alias batch_commands.command string|string[]
 
 ---@class batch_commands.group
----@field batch batch_commands.command[] commands to run, one pane each
+---@field batch batch_commands.command[]|fun(): batch_commands.command[] commands to run, one pane each
 ---@field description? string shown in the picker
 ---@field cwd? string working directory for every command, defaults to the current pane's cwd
 
@@ -58,6 +59,25 @@ local function to_shell(command)
     return table.concat(command, ' ')
   end
   return tostring(command)
+end
+
+--- Resolve a group's batch to a list, calling it if it is a function.
+---@param group batch_commands.group
+---@return batch_commands.command[]? batch
+---@return string? err
+local function resolve_batch(group)
+  local batch = group.batch
+  if type(batch) == 'function' then
+    local ok, result = pcall(batch)
+    if not ok then
+      return nil, tostring(result)
+    end
+    batch = result
+  end
+  if type(batch) ~= 'table' then
+    return nil, 'batch must be a list, got ' .. type(batch)
+  end
+  return batch
 end
 
 --- Window-relative rect [x, y, w, h] of a block in the active window, or nil if not found.
@@ -142,14 +162,23 @@ local function run_group(ctx, name)
     })
     return
   end
-  if not group.batch or #group.batch == 0 then
+  local batch, batch_err = resolve_batch(group)
+  if not batch then
+    JoJo.float.create_log('error', {
+      title = 'batch-commands: ' .. name .. ' failed',
+      message = { batch_err },
+      block_id = ctx.block_id,
+    })
+    return
+  end
+  if #batch == 0 then
     return
   end
 
   local res, err = rex.session.new_layer({
     bounds = float_bounds(ctx),
     focus = true,
-    layout = build_layout(group.batch, group.cwd or JoJo.rex.get_cwd(ctx.block_id)),
+    layout = build_layout(batch, group.cwd or JoJo.rex.get_cwd(ctx.block_id)),
   })
   if not res then
     JoJo.float.create_log('error', {
@@ -187,13 +216,17 @@ local function run(ctx, args)
   local items = {}
   for _, name in JoJo.utils.rpairs(names) do
     local group = groups[name]
-    local count = #(group.batch or {})
+    local detail = 'dynamic'
+    if type(group.batch) == 'table' then
+      local count = #group.batch
+      detail = count .. (count == 1 and ' command' or ' commands')
+    end
     items[#items + 1] = {
       id = name,
       title = name,
       subtitle = group.description,
       icon = 'code',
-      detail = count .. (count == 1 and ' command' or ' commands'),
+      detail = detail,
     }
   end
 
@@ -212,7 +245,11 @@ end
 function M.setup(opts)
   assert(opts and type(opts.commands) == 'table', 'batch-commands: commands is required')
   for name, group in pairs(opts.commands) do
-    assert(type(group.batch) == 'table', ('batch-commands: %s.batch must be a list'):format(name))
+    local kind = type(group.batch)
+    assert(
+      kind == 'table' or kind == 'function',
+      ('batch-commands: %s.batch must be a list or a function'):format(name)
+    )
     groups[name] = group
   end
 
