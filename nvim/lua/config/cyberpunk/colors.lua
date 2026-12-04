@@ -48,6 +48,8 @@ M.lsp = {
   func = '#82aaff',
   delimiter = '#89DDFF',
   bold = '#b4637a',
+  inlayhint_fg = '#ddbfdf',
+  inlayhint_bg = '#634c77',
   -- highlighter= '#ab936e',
   -- highlighter_bg = '#555555'
 }

@@ -125,6 +125,11 @@ end, { desc = 'Toggle [D]iagnostic virtual [L]ines' })
 
 vim.keymap.set('n', 'gl', '<cmd>lua vim.diagnostic.open_float()<cr>')
 
+-- toggle lsp inlay hints (global, applies to all buffers)
+vim.keymap.set('n', '<leader>th', function()
+  vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
+end, { desc = '[T]oggle inlay [H]ints' })
+
 ----------------------------------------
 --------------- format -----------------
 ----------------------------------------

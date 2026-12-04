@@ -285,6 +285,8 @@ end
 ----------------------------------------
 
 local function set_lsp_highlights(highlights)
+  highlights['LspInlayHint'] = { fg = cyberpunk.lsp.inlayhint_fg, bg = cyberpunk.lsp.inlayhint_bg, italic = true }
+
   set_highlight(highlights, { '@boolean', '@number', '@constant.builtin' }, { fg = cyberpunk.lsp.builtin_bright })
   set_highlight(highlights, { '@keyword.operator', '@operator' }, { fg = cyberpunk.lsp.operator })
   set_highlight(highlights, { '@keyword.import', '@keyword.return' }, { fg = cyberpunk.lsp.keyword_red })
