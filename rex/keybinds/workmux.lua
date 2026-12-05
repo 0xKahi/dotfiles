@@ -24,18 +24,17 @@ local function run_workmux(ctx, args)
   })
 end
 
---- Toggle the workmux sidebar in a hidden block on the session's host. `rex.exec` would always run it on the
---- home Mac, which breaks for a remote session (`ctx.server` set).
+--- Toggle the workmux sidebar via `rex.exec.session` so it runs on the session's host.
 ---@param ctx table action context
 local function toggle_sidebar(ctx)
-  -- REX_SESSION/REX_BLOCK point workmux at the focused pane, not the hidden block it runs in
+  -- REX_SESSION/REX_BLOCK point workmux at the focused pane, not the ephemeral exec.session block.
   JoJo.rex.run_hidden(ctx, {
     'env',
     'REX_SESSION=' .. ctx.session_id,
     'REX_BLOCK=' .. ctx.block_id,
     'workmux',
     'sidebar',
-  }, { label = 'hidden-workmux-sidebar' })
+  })
 end
 
 --- Run a ~/.config/tmux/scripts fzf script in a popup float, on whichever host the session is on.

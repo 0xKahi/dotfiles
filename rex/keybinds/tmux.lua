@@ -42,7 +42,6 @@ rex.bind(prefix('['), 'pane.copy_mode.enter')
 -- destroy the session (tmux kill-pane cascade)
 rex.bind(prefix('q'), function(ctx)
   local view = rex.session.view({})
-  local session_id = view.session_id
 
   for _, window in ipairs(view.windows or {}) do
     local block_count, has_block = 0, false
@@ -55,11 +54,11 @@ rex.bind(prefix('q'), function(ctx)
 
     if has_block then
       if block_count > 1 then
-        rex.call('block.close', { session_id = session_id, block_id = ctx.block_id })
+        rex.block(ctx.block_id):close({})
       elseif #view.windows > 1 then
         rex.session.close_window({ window_id = window.window_id })
       else
-        rex.call('session.destroy', { session_id = session_id })
+        rex.session.destroy({})
       end
       return true
     end

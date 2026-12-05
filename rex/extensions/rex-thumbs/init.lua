@@ -30,7 +30,6 @@ local M = {}
 local here = debug.getinfo(1, 'S').source:gsub('^@', ''):match('^(.*)/') or '.'
 local matcher = dofile(here .. '/matcher.lua')
 
-local terminal = 'com.superlogical.terminal'
 local shell = 'com.superlogical.terminal.shell'
 
 local DIM, MATCH, HINT, RESET = '\27[0;2m', '\27[0;32m', '\27[0;1;30;43m', '\27[0m'
@@ -69,51 +68,38 @@ exit 0]]
 local pickers = {}
 local options = {}
 
--- The last lines of a terminal's text, enough for one screen. With
--- unwrap, Rex joins the rows that it wrapped, so each line is one line
--- that the program wrote. format drops blank lines at the bottom.
-local function read_tail(block_id, size, unwrap)
-  local r, err = rex.block.call(terminal, 'format', { block_id = block_id, max_bytes = 65536, unwrap = unwrap })
+-- Read from the top of the live screen. Rex keeps blank rows at the top
+-- and in the middle, but drops them at the bottom. With unwrap, Rex joins
+-- wrapped rows, but a line that starts above the screen loses its prefix.
+local function read_screen(block, unwrap)
+  local r, err = block:format({
+    area = { from = { tag = 'active', x = 0, y = 0 } },
+    unwrap = unwrap,
+    max_bytes = 65536,
+  })
   if not r then
     error(err, 0)
   end
-  local text = r.content
   if r.id then
-    local offset = math.max(0, r.total - size.rows * (size.columns * 4 + 1))
-    local parts = {}
-    repeat
-      local d
-      d, err =
-        rex.block.call(terminal, 'blob_read', { block_id = block_id, id = r.id, offset = offset, max_bytes = 983040 })
-      if not d then
-        error(err, 0)
-      end
-      parts[#parts + 1] = d.data
-      offset = offset + #d.data
-    until d.eof or d.data == ''
-    text = table.concat(parts)
+    error('rex-thumbs: screen text exceeds 65536 bytes', 0)
   end
-  local all = {}
-  for line in (text .. '\n'):gmatch('(.-)\n') do
-    all[#all + 1] = line
+  local lines = {}
+  for line in (r.content .. '\n'):gmatch('(.-)\n') do
+    lines[#lines + 1] = line
   end
-  return all
+  return lines
 end
 
 -- The rows on a terminal's screen, and the groups of rows that make one
--- line (see matcher.join). format has no screen-only option, so keep the
--- last `rows` rows. A cleared screen moves up.
+-- line (see matcher.join).
 local function screen(block_id)
-  local size, err = rex.block.call(terminal, 'size', { block_id = block_id })
+  local block = rex.block(block_id)
+  local size, err = block:size({})
   if not size then
     error(err, 0)
   end
-  local all = read_tail(block_id, size, false)
-  local rows = {}
-  for k = math.max(1, #all - size.rows + 1), #all do
-    rows[#rows + 1] = all[k]
-  end
-  return rows, matcher.join(rows, read_tail(block_id, size, true)), size
+  local rows = read_screen(block, false)
+  return rows, matcher.join(rows, read_screen(block, true)), size
 end
 
 -- The screen with the hints, as escape sequences. A hint covers the first
@@ -194,14 +180,15 @@ end
 -- Type text into the pane. Use a bracketed paste when the program in the
 -- pane asked for one, so that a shell doesn't run a line on its own.
 local function paste(st, text)
-  local modes = rex.block.call(terminal, 'modes', { block_id = st.pane })
+  local block = rex.block(st.pane)
+  local modes = block:modes({})
   for _, m in ipairs(modes and modes.modes or {}) do
     if m.number == 2004 and m.set then
       text = '\27[200~' .. text .. '\27[201~'
       break
     end
   end
-  rex.block.call(terminal, 'write', { block_id = st.pane, data = text })
+  block:write({ data = text })
 end
 
 -- Stop a picker. The picker pane sees that its frame file is gone, puts
@@ -249,7 +236,7 @@ local function open(ctx, args)
   end
   if pickers[pane] then
     -- The key again, from inside the picker: stop it, as Esc does.
-    rex.block.call(terminal, 'write', { block_id = pane, data = '\27' })
+    rex.block(pane):write({ data = '\27' })
     return nil
   end
   local rows, groups, size = screen(pane)
