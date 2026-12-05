@@ -349,6 +349,7 @@ local function set_lsp_highlights(highlights)
   highlights['@lsp.type.struct.rust'] = { fg = cyberpunk.lsp.class }
   highlights['@lsp.type.variable.rust'] = { fg = cyberpunk.core.fg }
   highlights['@number.float.rust'] = { fg = cyberpunk.lsp.builtin_bright }
+  highlights['@punctuation.delimiter.arrow.rust'] = { fg = cyberpunk.lsp.operator } -- defined in queries/rust/highlights.scm
   set_highlight(
     highlights,
     { '@lsp.typemod.enumMember.library.rust', '@lsp.typemod.enumMember.defaultLibrary.rust' },
