@@ -245,8 +245,11 @@ return {
         filetypes = { 'rust' },
         settings = {
           ['rust-analyzer'] = {
-            diagnostic = {
+            diagnostics = {
               enable = true,
+              experimental = {
+                enable = true,
+              },
             },
             lens = {
               debug = {
