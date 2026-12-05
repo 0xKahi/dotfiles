@@ -23,6 +23,7 @@
     "<leader>of": "app.session.fork",
     "<leader>ot": "app.thinking.toggle",
     "<leader>or": "pi.vimKeys.toggleRexMode",
+    "<leader>om": "pi.vimKeys.command:mcp",
     "<leader>m": "pi.vimKeys.event:pi-qol.model_select",
     "<leader>oa": "pi.vimKeys.event:pi-arsenal.open_arsenal",
     "ctrl+t": "app.thinking.cycle",
