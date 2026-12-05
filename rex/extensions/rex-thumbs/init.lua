@@ -43,7 +43,7 @@ local DIM, MATCH, HINT, RESET = '\27[0;2m', '\27[0;32m', '\27[0;1;30;43m', '\27[
 -- about 2s) before the first frame. Drawn earlier, the frame is clipped
 -- to 80x24 and the hints at the bottom of the screen never show.
 local picker_sh = [[
-frame=$1 session=$2 pane=$3 size="$4 $5"
+frame=$1 session=$2 pane=$3 size="$4 $5" zoomed=$6
 rex=${REX_BIN_DIR:+$REX_BIN_DIR/}rex
 stty raw -echo 2>/dev/null
 i=0
@@ -61,6 +61,9 @@ done
 cat "$frame.end" 2>/dev/null
 rm -f "$frame" "$frame.end"
 "$rex" swap -s "$session" "$REX_BLOCK" "$pane" >/dev/null 2>&1
+if [ "$zoomed" = 1 ]; then
+  "$rex" zoom -s "$session" --on "$pane" >/dev/null 2>&1
+fi
 "$rex" focus -s "$session" "$pane" >/dev/null 2>&1
 exit 0]]
 
@@ -226,6 +229,18 @@ local function open_remote(ctx)
   return res
 end
 
+-- Whether the pane is zoomed. Swapping blocks drops the zoom, so the
+-- picker zooms itself after the swap, and the pane again after the swap back.
+local function is_zoomed(pane)
+  local view = rex.session.view({})
+  for _, w in ipairs(view and view.windows or {}) do
+    if w.zoomed_block_id == pane or w.tiled_zoomed_block_id == pane then
+      return true
+    end
+  end
+  return false
+end
+
 local function open(ctx, args)
   if ctx.server then
     return open_remote(ctx)
@@ -259,6 +274,7 @@ local function open(ctx, args)
     osc52 = args and args.osc52 or false,
   }
   write_file(st.frame, render(st))
+  local zoomed = is_zoomed(pane)
   local w, err = rex.session.new_window({
     window_label = 'thumbs',
     focus = false,
@@ -277,6 +293,7 @@ local function open(ctx, args)
           pane,
           tostring(size.rows),
           tostring(size.columns),
+          zoomed and '1' or '0',
         },
       },
     }),
@@ -293,6 +310,9 @@ local function open(ctx, args)
     error(swap_err, 0)
   end
   pickers[picker] = st
+  if zoomed then
+    rex.session.zoom_block({ block_id = picker, zoom = true })
+  end
   rex.session.focus_block({ block_id = picker })
   return { matches = #marks, picker = picker }
 end
