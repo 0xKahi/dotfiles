@@ -106,7 +106,7 @@
       },
       {
         "provider": "opencode-go",
-        "modelId": "glm-5.3",
+        "modelId": "minimax-m4",
         "groups": [" "]
       }
     ],

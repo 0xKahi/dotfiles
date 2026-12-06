@@ -26,6 +26,7 @@
     "<leader>m": "pi.vimKeys.event:pi-qol.model_select",
     "<leader>om": "pi.vimKeys.command:mcp",
     "<leader>oa": "pi.vimKeys.command:open-arsenal",
+    "<leader>at": "app.thinking.toggle",
     "ctrl+t": "app.thinking.cycle",
     "ctrl+o": "app.tools.expand",
     "ctrl+w": "pi.vimKeys.altScreenMode"
