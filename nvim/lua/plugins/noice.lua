@@ -48,4 +48,17 @@ return {
       lsp_doc_border = true, -- add a border to hover docs and signature help
     },
   },
+  config = function(_, opts)
+    -- HACK: nvim 0.12 emits UI events without a `group_type` name (e.g. `restart`),
+    -- which crashes noice's handler lookup. Ignore them until fixed upstream.
+    local ui = require('noice.ui')
+    local get_handler = ui.get_handler
+    ui.get_handler = function(event, ...)
+      if not event:find('_', 1, true) then
+        return
+      end
+      return get_handler(event, ...)
+    end
+    require('noice').setup(opts)
+  end,
 }
