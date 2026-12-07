@@ -90,6 +90,11 @@
         "groups": [" "]
       },
       {
+        "provider": "opencode",
+        "modelId": "gemini-4-neon",
+        "groups": [" "]
+      },
+      {
         "provider": "opencode-go",
         "modelId": "gemini-4-argon",
         "groups": [" "]

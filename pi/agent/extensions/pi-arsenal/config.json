@@ -8,7 +8,39 @@
   },
   "p2p_council": {
     "enabled": true,
-    "layout": "inline"
+    "layout": "inline",
+    "externalHarnesses": [
+      "claude"
+    ],
+    "variants": {
+      "pi": {
+        "google": {
+          "provider": "radius",
+          "modelId": "gemini-4-neon",
+          "reasoning": "medium"
+        },
+        "gpt": {
+          "provider": "openai-codex",
+          "modelId": "gpt-6.2-astra",
+          "reasoning": "medium"
+        },
+        "mini": {
+          "provider": "opencode-go",
+          "modelId": "minimax-m4",
+          "reasoning": "medium"
+        }
+      },
+      "claude": {
+        "fast": {
+          "model": "claude-haiku-5-5",
+          "effort": "high"
+        },
+        "medium": {
+          "model": "claude-sonnet-5-5",
+          "effort": "medium"
+        }
+      }
+    }
   },
   "multiverse": {
     "enabled": true,
