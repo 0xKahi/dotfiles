@@ -96,7 +96,7 @@
       },
       {
         "provider": "opencode-go",
-        "modelId": "gemini-4-argon",
+        "modelId": "glm-5.4",
         "groups": [" "]
       },
       {
@@ -134,7 +134,8 @@
     "colors": {
       "directory": "#82aaff",
       "modelName": "#c8d3f5",
-      "agentName": "#545e8a"
+      "agentName": "#545e8a",
+      "gitBranchBg": "#444a73"
     },
     "icons": {
       "directory": " "
