@@ -15,8 +15,7 @@
       }
     },
     "superlogical": {
-      "url": "https://www.superlogical.com/rex/community-mcp",
-      "enabled": false
+      "url": "https://www.superlogical.com/rex/community-mcp"
     },
     "intercom-docs": {
       "url": "https://developers.intercom.com/mcp",
