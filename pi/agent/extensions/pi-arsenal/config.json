@@ -10,7 +10,8 @@
     "enabled": true,
     "layout": "inline",
     "externalHarnesses": [
-      "claude"
+      "claude",
+      "gemini"
     ],
     "variants": {
       "pi": {
@@ -31,13 +32,17 @@
         }
       },
       "claude": {
-        "fast": {
-          "model": "claude-haiku-5-5",
-          "effort": "high"
+        "ultra": {
+          "model": "claude-mythos-5-2",
+          "effort": "medium"
         },
         "medium": {
           "model": "claude-sonnet-5-5",
           "effort": "medium"
+        },
+        "fast": {
+          "model": "claude-haiku-5-5",
+          "effort": "high"
         }
       }
     }
