@@ -49,6 +49,11 @@
           "model": "claude-haiku-5-5",
           "effort": "high"
         }
+      },
+      "gemini": {
+        "ultra": {
+          "model": "gemini-pro-orchestrator-neon"
+        }
       }
     }
   },
