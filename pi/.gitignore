@@ -4,3 +4,4 @@ auth.json
 mcp-auth.json
 trust.json
 agent/models-store.json
+agent/extensions/pi-qol/usage-cache

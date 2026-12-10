@@ -143,7 +143,9 @@
     "display": {
       "agentName": true, 
       "cache": false,
-      "animatedIcon": "random"
+      "animatedIcon": "random",
+      "subscriptionProviderIcon": "auto",
+      "legacyUsageBar": false
     }
   },
   "context_view": {

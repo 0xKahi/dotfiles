@@ -25,6 +25,11 @@
           "modelId": "gpt-6.2-astra",
           "reasoning": "medium"
         },
+        "qwen": {
+          "provider": "opencode-go",
+          "modelId": "qwen4-max",
+          "reasoning": "medium"
+        },
         "mini": {
           "provider": "opencode-go",
           "modelId": "minimax-m4",
@@ -92,7 +97,7 @@
         "enabled": true,
         "model": {
           "provider": "openai-codex",
-          "modelId": "gpt-6.2-sol",
+          "modelId": "gpt-6.1-sol",
           "reasoning": "medium"
         }
       },
