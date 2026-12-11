@@ -8,6 +8,9 @@ return {
   },
 
   opts = {
+    routes = {
+      { filter = { event = 'msg_show', kind = 'progress' }, view = 'mini' },
+    },
     notify = {
       enabled = false,
     },
@@ -52,7 +55,7 @@ return {
     -- HACK: nvim 0.12 emits UI events without a `group_type` name (e.g. `restart`),
     -- which crashes noice's handler lookup. Ignore them until fixed upstream.
     local ui = require('noice.ui')
-    local get_handler = ui.get_handler
+    local get_handler = ui.get_handler -- keep the original; calling ui.get_handler here would recurse forever
     ui.get_handler = function(event, ...)
       if not event:find('_', 1, true) then
         return

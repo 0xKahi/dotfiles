@@ -3,6 +3,12 @@ local utils = require('utils.misc')
 return {
   'folke/snacks.nvim',
   lazy = false,
+  init = function()
+    -- Rex isn't in snacks' terminal list; it speaks kitty graphics (incl. unicode placeholders)
+    if vim.env.TERM_PROGRAM == 'rex' then
+      vim.env.SNACKS_KITTY = '1'
+    end
+  end,
   -- dependencies = { 'dmtrKovalenko/fff.nvim' },
   keys = {
     {

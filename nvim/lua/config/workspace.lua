@@ -34,6 +34,7 @@ M.get_lsp_ignore_override = function(client_name, bufnr)
     path = vim.fs.dirname(filename),
     upward = true,
     type = 'directory',
+    follow = true,
   })[1]
 
   if not config_folder then

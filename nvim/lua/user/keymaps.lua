@@ -4,7 +4,6 @@
 
 vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true }) -- set space as leader key
 vim.api.nvim_set_keymap('i', 'kj', '<ESC>', { noremap = true })
-vim.keymap.set('n', '<leader>pv', vim.cmd.Ex)
 vim.keymap.set('n', 'U', '<C-r>', { noremap = true, desc = 'Redo' })
 
 vim.api.nvim_set_keymap('n', ']b', ':bnext<enter>', { desc = '[B]uffer next', noremap = false })
@@ -19,6 +18,10 @@ vim.keymap.set(
   '"_d',
   { desc = '[D]elete to blackhole register', noremap = true, silent = true }
 )
+
+vim.keymap.set('n', '<leader>Q', function()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
+end, { desc = 'Clear multicursors' }) -- <C-l> (default clear) is taken by lazy-splits
 
 vim.keymap.set({ 'n', 'v' }, '<leader>sr', function()
   local cursorWord = require('utils.misc').get_word_under_cursor()
