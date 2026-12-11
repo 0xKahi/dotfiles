@@ -200,6 +200,11 @@ persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "B", "C", 
   run       = 'move-node-to-workspace T' # mnemonics T - Terminal
 
 [[on-window-detected]]
+  if.app-id                       = 'com.superlogical.rex'
+  if.window-title-regex-substring = '^(Rex )?Settings( - .+)?$'
+  run                             = 'layout floating'
+
+[[on-window-detected]]
   if.app-id = 'com.superlogical.rex'
   run       = 'move-node-to-workspace T' # mnemonics T - Terminal
 
