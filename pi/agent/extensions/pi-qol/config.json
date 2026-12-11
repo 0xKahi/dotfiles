@@ -5,7 +5,7 @@
     "custom_message_whitelist": ["p2p_council"],
     "model": {
       "provider": "opencode",
-      "modelId": "gpt-5-nano",
+      "modelId": "gpt-5.4-nano",
       "reasoning": "low"
     }
   },
@@ -16,7 +16,7 @@
     "favourite": [
       {
         "provider": "openai-codex",
-        "modelId": "gpt-6.2-astra",
+        "modelId": "gpt-6.3-astra",
         "groups": [" "]
       },
       {
