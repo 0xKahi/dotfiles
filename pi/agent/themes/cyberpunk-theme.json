@@ -86,6 +86,7 @@
     "thinkingMedium": "brightYellow",
     "thinkingHigh": "darkOrange",
     "thinkingXhigh": "brightRed",
+    "thinkingMax": "brightRed",
     "bashMode": "darkOrange"
   }
 }

@@ -18,22 +18,26 @@
         "google": {
           "provider": "radius",
           "modelId": "gemini-4-neon",
-          "reasoning": "medium"
+          "reasoning": "medium",
+          "multiversePreset": "default"
         },
         "gpt": {
           "provider": "openai-codex",
           "modelId": "gpt-6.3-astra",
-          "reasoning": "medium"
+          "reasoning": "medium",
+          "multiversePreset": "codex-megamind"
         },
-        "qwen": {
-          "provider": "opencode-go",
-          "modelId": "qwen4-max",
-          "reasoning": "medium"
+        "anthropic": {
+          "provider": "anthropic",
+          "modelId": "claude-opus-5-5",
+          "reasoning": "medium",
+          "multiversePreset": "default"
         },
         "mini": {
           "provider": "opencode-go",
           "modelId": "minimax-m4",
-          "reasoning": "medium"
+          "reasoning": "medium",
+          "multiversePreset": "default"
         }
       },
       "claude": {
@@ -61,6 +65,7 @@
     "enabled": true,
     "defaultAgent": "megamind",
     "maxConcurrency": 5,
+    "defaultPreset": "codex-megamind",
     "presets": {
       "codex-megamind": {
         "megamind": {
@@ -74,18 +79,11 @@
           "reasoning": "medium"
         }
       },
-      "writer": {
-        "fixer": {
+      "claude-megamind": {
+        "megamind": {
           "provider": "anthropic",
-          "modelId": "claude-sonnet-4-6",
+          "modelId": "claude-opus-5-5",
           "reasoning": "medium"
-        }
-      },
-      "alternative": {
-        "fixer": {
-          "provider": "opencode-go",
-          "modelId": "deepseek-v4.1-flash",
-          "reasoning": "high"
         }
       }
     },
