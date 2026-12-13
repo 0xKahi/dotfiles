@@ -9,6 +9,14 @@
   "p2p_council": {
     "enabled": true,
     "layout": "inline",
+    "councilLayout": {
+      "layout": "float",
+      "float": {
+        "width": 0.7,
+        "height": 0.7,
+        "layout": "vertical"
+      }
+    },
     "externalHarnesses": [
       "claude",
       "gemini"
@@ -76,6 +84,11 @@
         "fixer": {
           "provider": "anthropic",
           "modelId": "claude-sonnet-5-5",
+          "reasoning": "medium"
+        },
+        "explorer": {
+          "provider": "opencode-go",
+          "modelId": "claude-haiku-5-5",
           "reasoning": "medium"
         }
       },
