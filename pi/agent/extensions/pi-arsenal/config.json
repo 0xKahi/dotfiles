@@ -92,7 +92,7 @@
         "enabled": true,
         "model": {
           "provider": "opencode-go",
-          "modelId": "claude-haiku-5-5",
+          "modelId": "deepseek-v4.1-flash",
           "reasoning": "high"
         }
       },
