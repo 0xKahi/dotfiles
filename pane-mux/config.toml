@@ -6,7 +6,7 @@ preview_position = "bottom"
 
 [switch-session]
 # Exact session names listed last instead of ranked by recency.
-exclude_from_recency = ['scratch', 'pmux']
+exclude_from_recency = ['scratch', 'pmux', 'quick-terminal']
 
 [floating-pane]
 width = 50

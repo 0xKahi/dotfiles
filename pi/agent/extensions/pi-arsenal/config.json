@@ -19,7 +19,8 @@
     },
     "externalHarnesses": [
       "claude",
-      "gemini"
+      "gemini",
+      "codex"
     ],
     "variants": {
       "pi": {
@@ -89,6 +90,13 @@
         "explorer": {
           "provider": "opencode-go",
           "modelId": "claude-haiku-5-5",
+          "reasoning": "medium"
+        }
+      },
+      "agy-megamind": {
+        "megamind": {
+          "provider": "radius",
+          "modelId": "gemini-4-neon",
           "reasoning": "medium"
         }
       },

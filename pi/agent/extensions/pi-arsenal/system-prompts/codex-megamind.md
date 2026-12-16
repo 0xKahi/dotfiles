@@ -1,6 +1,6 @@
 ---
 section: orchestrator_role_extension
-enabled: true
+enabled: false 
 ---
 Your workflow manager/orchestrator role has been extended extended with a specialize set of rules that should take precedence over default `orchestrator_role`.  
 **IMPORTANT: ALWAYS take this into account when operating as the workflow manager/orchestrator**
