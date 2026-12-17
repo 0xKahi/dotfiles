@@ -1,4 +1,15 @@
-local home = os.getenv('HOME') or ''
+local home = (os.getenv('HOME') or ''):gsub('/+$', '')
+
+---@return table? window
+local function active_window()
+  local view = rex.session.view({})
+  for _, window in ipairs(view.windows or {}) do
+    if window.window_id == view.active_window_id then
+      return window
+    end
+  end
+  return nil
+end
 
 ---@param layer table
 ---@param block_id? string
@@ -19,7 +30,7 @@ end
 ---@return string?
 local function short_cwd(block_id)
   local cwd = block_id and JoJo.rex.get_cwd(block_id)
-  if cwd and home ~= '' and cwd:sub(1, #home) == home then
+  if cwd and home ~= '' and (cwd == home or cwd:sub(1, #home + 1) == home .. '/') then
     cwd = '~' .. cwd:sub(#home + 1)
   end
   return cwd
@@ -102,41 +113,40 @@ local function toggle_float(ctx)
   if is_minimizing_current then
     rex.client.queue('pane.minimize_floating')
   else
-    rex.session.set_layer_state(payload)
+    pcall(rex.session.set_layer_state, payload)
   end
 end
 
 ---@param ctx table
 local function open_pane(ctx)
-  local view = rex.session.view({})
+  local window = active_window()
+  if not window then
+    return
+  end
+
   local by_id = {}
   local items = {}
 
-  for _, window in ipairs(view.windows or {}) do
-    if window.window_id == view.active_window_id then
-      for _, layer in ipairs(window.layers or {}) do
-        local is_floating = layer.kind == 'floating'
-        local is_minimized = is_floating and layer.state == 'minimized'
-        local icon = is_minimized and 'package' or (is_floating and 'terminal' or 'globe')
-        local detail = is_minimized and 'Minimized' or (is_floating and 'Float' or 'Tiled')
+  for _, layer in ipairs(window.layers or {}) do
+    local is_floating = layer.kind == 'floating'
+    local is_minimized = is_floating and layer.state == 'minimized'
+    local icon = is_minimized and 'package' or (is_floating and 'terminal' or 'globe')
+    local detail = is_minimized and 'Minimized' or (is_floating and 'Float' or 'Tiled')
 
-        for _, block in ipairs(layer.blocks or {}) do
-          local is_current = block.block_id == ctx.block_id
-          by_id[block.block_id] = {
-            block_id = block.block_id,
-            layer_id = layer.layer_id,
-            is_minimized = is_minimized,
-          }
-          items[#items + 1] = {
-            id = block.block_id,
-            title = JoJo.rex.get_title(block) .. (is_current and ' (current)' or ''),
-            subtitle = short_cwd(block.block_id),
-            icon = icon,
-            detail = detail,
-          }
-        end
-      end
-      break
+    for _, block in ipairs(layer.blocks or {}) do
+      local is_current = block.block_id == ctx.block_id
+      by_id[block.block_id] = {
+        block_id = block.block_id,
+        layer_id = layer.layer_id,
+        is_minimized = is_minimized,
+      }
+      items[#items + 1] = {
+        id = block.block_id,
+        title = JoJo.rex.get_title(block) .. (is_current and ' (current)' or ''),
+        subtitle = short_cwd(block.block_id),
+        icon = icon,
+        detail = detail,
+      }
     end
   end
 
@@ -154,38 +164,36 @@ local function open_pane(ctx)
   end
 
   local chosen = by_id[block_id]
-  if not chosen then
+  if not chosen or (chosen.block_id == ctx.block_id and not chosen.is_minimized) then
     return
   end
 
   if chosen.is_minimized then
-    JoJo.rex.deferred_api_call(ctx, 'session.set_layer_state', {
+    rex.session.set_layer_state({
       layer_id = chosen.layer_id,
       state = 'normal',
-      focus = true,
     })
-  else
-    JoJo.rex.deferred_api_call(ctx, 'session.focus_block', {
-      block_id = chosen.block_id,
-    })
+    rex.session.raise_layer({ layer_id = chosen.layer_id })
   end
+
+  JoJo.rex.deferred_api_call(ctx, 'session.focus_block', {
+    block_id = chosen.block_id,
+  })
 end
 
 --- Return a tiled block in the active window to use as a split anchor, or nil if none exists.
 ---@return string? block_id
 local function find_tiled_anchor_id()
-  local view = rex.session.view({})
-  for _, window in ipairs(view.windows or {}) do
-    if window.window_id == view.active_window_id then
-      for _, layer in ipairs(window.layers or {}) do
-        if layer.kind == 'tiled' then
-          local first = layer.blocks and layer.blocks[1]
-          if first and first.block_id then
-            return first.block_id
-          end
-        end
+  local window = active_window()
+  if not window then
+    return nil
+  end
+  for _, layer in ipairs(window.layers or {}) do
+    if layer.kind == 'tiled' then
+      local first = layer.blocks and layer.blocks[1]
+      if first and first.block_id then
+        return first.block_id
       end
-      break
     end
   end
   return nil
@@ -204,7 +212,6 @@ end)
 local float_mode = 'panemux_float'
 JoJo.key.create_mode(float_mode, {
   exclusive = true,
-  once = true,
   exit = { 'q' },
   setup = function(mode_key, name)
     local action_keys = {
@@ -258,10 +265,14 @@ JoJo.key.create_mode(float_mode, {
         elseif args.action == action_keys.b then
           bounds = JoJo.float.snap_bounds({ pad_x, y, full_w, 0.4 }, 'bottom', snap_opts)
         elseif args.action == action_keys.c then
-          bounds = { math.min(x, 0.6), math.min(y, 0.5), 0.4, 0.5 }
+          bounds = {
+            math.max(pad_x, math.min(x, 1 - 0.4 - pad_x)),
+            math.max(pad_top, math.min(y, 1 - 0.5 - pad_bottom)),
+            0.4,
+            0.5,
+          }
         elseif args.action == action_keys.f then
-          bounds = JoJo.float.snap_bounds({ x, y, 0.8, full_h }, 'center', snap_opts)
-          bounds = JoJo.float.snap_bounds(bounds, 'top', snap_opts)
+          bounds = { (1 - 0.8) / 2, math.min(pad_top, 1 - full_h), 0.8, full_h }
         end
 
         if bounds then
@@ -295,51 +306,42 @@ JoJo.key.create_mode('panemux', {
       m = 'move pane',
     }
 
+    local handlers = {
+      [panemux_keys.a] = function(ctx)
+        if ctx.block_id and JoJo.float.find_layer(ctx.block_id) then
+          rex.client.queue('client.mode.enter', { name = float_mode, once = true })
+        end
+      end,
+      [panemux_keys.p] = function()
+        rex.client.queue('pane.paste')
+      end,
+      [panemux_keys.o] = open_pane,
+      [panemux_keys.t] = toggle_float,
+      [panemux_keys.n] = function(ctx)
+        JoJo.float.create({ block_id = ctx.block_id })
+      end,
+      [panemux_keys.r] = function()
+        rex.client.queue('pane.rename')
+      end,
+      [panemux_keys.m] = function(ctx)
+        if not ctx.block_id then
+          return
+        end
+        JoJo.float.create({
+          command = { 'pane-mux', 'move-pane', ctx.block_id },
+          block_id = ctx.block_id,
+        })
+      end,
+    }
+
     rex.action({
       name = name,
       title = 'Panemux',
       args = { action = 'string' },
       run = function(ctx, args)
-        if args.action == panemux_keys.a then
-          if ctx.block_id and JoJo.float.find_layer(ctx.block_id) then
-            rex.client.queue('client.mode.enter', { name = float_mode, once = true })
-          end
-          return
-        end
-
-        if args.action == panemux_keys.p then
-          rex.client.queue('pane.paste')
-          return
-        end
-
-        if args.action == panemux_keys.o then
-          open_pane(ctx)
-          return
-        end
-
-        if args.action == panemux_keys.t then
-          toggle_float(ctx)
-          return
-        end
-
-        if args.action == panemux_keys.n then
-          JoJo.float.create({
-            block_id = ctx.block_id,
-          })
-          return
-        end
-
-        if args.action == panemux_keys.r then
-          rex.client.queue('pane.rename')
-          return
-        end
-
-        if args.action == panemux_keys.m then
-          JoJo.float.create({
-            command = { 'pane-mux', 'move-pane', ctx.block_id },
-            block_id = ctx.block_id,
-          })
-          return
+        local handler = handlers[args.action]
+        if handler then
+          handler(ctx)
         end
       end,
     })
