@@ -38,7 +38,7 @@
         },
         "anthropic": {
           "provider": "anthropic",
-          "modelId": "claude-opus-5-5",
+          "modelId": "claude-opus-5-6",
           "reasoning": "medium",
           "multiversePreset": "default"
         },
@@ -84,7 +84,7 @@
         },
         "fixer": {
           "provider": "anthropic",
-          "modelId": "claude-sonnet-5-5",
+          "modelId": "claude-sonnet-5-6",
           "reasoning": "medium"
         },
         "explorer": {
@@ -93,17 +93,17 @@
           "reasoning": "medium"
         }
       },
+      "claude-megamind": {
+        "megamind": {
+          "provider": "anthropic",
+          "modelId": "claude-opus-5-6",
+          "reasoning": "medium"
+        }
+      },
       "agy-megamind": {
         "megamind": {
           "provider": "radius",
           "modelId": "gemini-4-neon",
-          "reasoning": "medium"
-        }
-      },
-      "claude-megamind": {
-        "megamind": {
-          "provider": "anthropic",
-          "modelId": "claude-opus-5-5",
           "reasoning": "medium"
         }
       }
