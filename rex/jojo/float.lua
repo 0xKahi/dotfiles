@@ -152,6 +152,11 @@ function M.get_padding(bounds, opts)
   return pad_x, pad_top, pad_bottom
 end
 
+function M.focus_bounds(top, bottom)
+  local height = math.max(0.1, 1 - top - bottom)
+  return { 0.1, math.min(top, 1 - height), 0.8, height }
+end
+
 --- Compute bounds snapped to an edge or center while keeping size and the other axis.
 ---@param bounds number[] [x, y, w, h] fractions of the window
 ---@param target jojo.float.snap_target

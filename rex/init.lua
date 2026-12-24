@@ -14,6 +14,7 @@ require('extensions.rex-thumbs').setup({
   key = JoJo.key.prefix('shift+f'),
 })
 require('extensions.nvim-lazy-url-open')
+require('extensions.navigator').setup({ key = JoJo.key.prefix('o') })
 -- from `./rex/keybinds/pane-manage.lua` mode
 require('extensions.batch-commands').setup({
   key = 'panemux/u',

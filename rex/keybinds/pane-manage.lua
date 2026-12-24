@@ -201,14 +201,6 @@ end
 
 -- prefix + @
 rex.bind(JoJo.key.prefix('shift+2'), 'pane.float')
-rex.bind(JoJo.key.prefix('o'), function(ctx)
-  JoJo.float.create({
-    command = { 'pane-mux', 'switch-session' },
-    block_id = ctx.block_id,
-  })
-  return true
-end)
-
 local float_mode = 'panemux_float'
 JoJo.key.create_mode(float_mode, {
   exclusive = true,
@@ -272,7 +264,7 @@ JoJo.key.create_mode(float_mode, {
             0.5,
           }
         elseif args.action == action_keys.f then
-          bounds = { (1 - 0.8) / 2, math.min(pad_top, 1 - full_h), 0.8, full_h }
+          bounds = JoJo.float.focus_bounds(pad_top, pad_bottom)
         end
 
         if bounds then
