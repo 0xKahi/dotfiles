@@ -71,7 +71,7 @@
       },
       {
         "provider": "opencode-go",
-        "modelId": "glm-5.3-flash",
+        "modelId": "kimi-k3.2-flash",
         "groups": [" "]
       },
       {
@@ -154,6 +154,7 @@
   },
   "better_session_tree": {
     "enabled": true,
+    "maxHeight": 0.5,
     "layout": "inline"
   },
   "workmux": {

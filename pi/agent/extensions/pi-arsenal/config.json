@@ -14,7 +14,7 @@
       "float": {
         "width": 0.7,
         "height": 0.7,
-        "layout": "vertical"
+        "layout": "snap-right"
       }
     },
     "externalHarnesses": [
@@ -24,19 +24,13 @@
     ],
     "variants": {
       "pi": {
-        "google": {
-          "provider": "radius",
-          "modelId": "gemini-4-neon",
-          "reasoning": "medium",
-          "multiversePreset": "default"
-        },
         "gpt": {
           "provider": "openai-codex",
           "modelId": "gpt-6.3-astra",
           "reasoning": "medium",
           "multiversePreset": "codex-megamind"
         },
-        "anthropic": {
+        "cc": {
           "provider": "anthropic",
           "modelId": "claude-opus-5-6",
           "reasoning": "medium",
@@ -55,7 +49,7 @@
           "effort": "medium"
         },
         "medium": {
-          "model": "claude-sonnet-5-5",
+          "model": "claude-sonnet-5-6",
           "effort": "medium"
         },
         "fast": {
@@ -66,6 +60,9 @@
       "gemini": {
         "ultra": {
           "model": "gemini-pro-orchestrator-neon"
+        },
+        "fast": {
+          "model": "gemini-helium-medium"
         }
       }
     }
@@ -85,11 +82,6 @@
         "fixer": {
           "provider": "anthropic",
           "modelId": "claude-sonnet-5-6",
-          "reasoning": "medium"
-        },
-        "explorer": {
-          "provider": "opencode-go",
-          "modelId": "claude-haiku-5-5",
           "reasoning": "medium"
         }
       },
@@ -113,7 +105,7 @@
         "enabled": true,
         "model": {
           "provider": "opencode-go",
-          "modelId": "deepseek-v4.1-flash",
+          "modelId": "kimi-k3.2-flash",
           "reasoning": "high"
         }
       },
