@@ -82,6 +82,7 @@ function M.setup(opts)
     setup = function(key)
       rex.bind(key('o'), 'pick_session')
       rex.bind(key('e'), 'toggle_browser')
+      rex.bind(key('c'), 'lua_calculator')
     end,
   })
   -- Like neo-tree. Renaming is already `r` in the file browser itself.
