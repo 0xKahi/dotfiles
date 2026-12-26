@@ -34,7 +34,7 @@
           "provider": "anthropic",
           "modelId": "claude-opus-5-6",
           "reasoning": "medium",
-          "multiversePreset": "default"
+          "multiversePreset": "claude-megamind"
         },
         "mini": {
           "provider": "opencode-go",

@@ -1,5 +1,5 @@
 return {
-  -- dir = '~/Desktop/code/editor_extras/vim_plugins/lazy-splits.nvim',
+  -- dir = '~/Desktop/code/plugins/neovim/lazy-splits.nvim',
   '0xKahi/lazy-splits.nvim',
   enabled = true,
   keys = {
