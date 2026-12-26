@@ -16,15 +16,6 @@ local function browser_call(id, method, args)
   return rex.block.call(fs, method, args)
 end
 
-local function press(id, ...)
-  browser_call(id, 'input', { parts = { ... } })
-end
-
---- Move the cursor to an entry of the folder on screen, using the browser's filter.
-local function select_entry(id, name)
-  press(id, { text = '/' }, { text = name }, { key = 'escape' })
-end
-
 --- Folder the file browser is showing, or nil when the block isn't a file browser.
 local function get_dir(id)
   local reported = browser_call(id, 'pwd')
@@ -38,60 +29,59 @@ local function is_browsing(id)
   return footer and not footer:match('^Filter:') and not footer:match('^Rename:')
 end
 
-local function is_selected(id, path)
-  local selected = browser_call(id, 'selected')
-  local item = selected and selected.items and selected.items[1]
-  return item and item.path == path
-end
-
-local function wait_until(check)
+-- Reload is asynchronous. The browser rejects filter while reading the folder.
+local function reveal(id, dir, entry)
+  if not entry or get_dir(id) ~= dir or not browser_call(id, 'reload') then
+    return
+  end
+  local misses = 0
   for _ = 1, 40 do
-    if check() then
-      return true
+    if get_dir(id) ~= dir then
+      return
+    end
+    local ok, filtered = pcall(browser_call, id, 'filter', { text = entry })
+    if ok and filtered then
+      -- Filters match substrings, so check the exact name before clearing.
+      browser_call(id, 'select_first')
+      local previous, found
+      for _ = 1, 40 do
+        local selected = browser_call(id, 'selected')
+        local item = selected and selected.items and selected.items[1]
+        found = item and item.name == entry
+        if found or not item or item.path == previous then
+          break
+        end
+        previous = item.path
+        browser_call(id, 'select_next')
+      end
+      browser_call(id, 'clear_filter')
+      -- A stale list can accept a filter. Retry briefly, but don't wait on hidden files.
+      misses = misses + 1
+      if found or misses >= 3 then
+        return
+      end
     end
     rex.sleep(0.05)
+  end
+end
+
+local function is_browser(id)
+  local view = id and rex.session.view({})
+  for _, window in ipairs((view and view.windows) or {}) do
+    for _, layer in ipairs(window.layers or {}) do
+      for _, block in ipairs(layer.blocks or {}) do
+        if block.block_id == id then
+          return block.flavor == fs .. '.browser'
+        end
+      end
+    end
   end
   return false
 end
 
---- Put the cursor on a new entry. The browser doesn't watch the disk, so leave the folder and
---- come back to list it again.
-local function reveal(id, dir, entry)
-  if dir == '/' then
-    return
-  end
-  press(id, { key = 'h' })
-  local left = wait_until(function()
-    return get_dir(id) ~= dir
-  end)
-  if not left then
-    return
-  end
-
-  -- A hidden folder isn't listed in its parent unless hidden files are shown
-  local show_hidden = not is_selected(id, dir)
-  if show_hidden then
-    press(id, { text = '.' })
-    select_entry(id, dir:match('[^/]+$'))
-  end
-  -- Enter opens whatever is selected, so only press it on the folder we just left
-  if is_selected(id, dir) then
-    press(id, { key = 'enter' })
-    wait_until(function()
-      return get_dir(id) == dir
-    end)
-  end
-  if show_hidden then
-    press(id, { text = '.' })
-  end
-  if get_dir(id) == dir then
-    select_entry(id, entry)
-  end
-end
-
 local function new_entry(ctx)
   -- Checked here too because the command palette can run this at any time
-  local dir = is_browsing(ctx.block_id) and get_dir(ctx.block_id)
+  local dir = is_browser(ctx.block_id) and is_browsing(ctx.block_id) and get_dir(ctx.block_id)
   if not dir then
     return
   end
@@ -123,27 +113,27 @@ local function new_entry(ctx)
       title = result.timed_out and 'Timed out' or 'Failed with exit status ' .. result.code
     end
   end
-  reveal(ctx.block_id, dir, name:match('[^/]+'))
+  for entry in name:gmatch('[^/]+') do
+    if entry ~= '.' then
+      reveal(ctx.block_id, dir, entry)
+      break
+    end
+  end
 end
 
---- Bind a bare key that only acts in the file browser. Everywhere else the key passes through.
 function M.setup(key)
   rex.action({ name = 'new_entry', title = 'New file or folder', run = new_entry })
-
   rex.bind(key, function(ctx)
-    -- In a remote session `rex do` would need this action on that host, and the check below
-    -- would add a network round trip to every press
-    if ctx.server then
+    -- Pass ordinary typing through, including the browser's filter and rename fields.
+    if not ctx.block_id or ctx.server then
       return false
     end
-    -- An error here would swallow the key in every pane, so treat it as "not handled"
     local ok, browsing = pcall(is_browsing, ctx.block_id)
     if not ok or not browsing then
       return false
     end
 
-    -- Rex can't prompt from a key function or rex.invoke, only from an action run on its own.
-    -- The timeout has to outlast the prompt, which waits up to 5 minutes.
+    -- Only a standalone action can open rex.ui.input, not a key callback.
     local _, err = rex.exec.start({
       JoJo.rex.rex_bin_dir .. '/rex',
       'do',
@@ -157,6 +147,7 @@ function M.setup(key)
     }, { detach = true })
     if err then
       rex.log('error', 'new_entry: ' .. tostring(err))
+      return false
     end
     return true
   end)

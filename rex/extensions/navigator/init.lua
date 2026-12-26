@@ -85,7 +85,6 @@ function M.setup(opts)
       rex.bind(key('c'), 'lua_calculator')
     end,
   })
-  -- Like neo-tree. Renaming is already `r` in the file browser itself.
   require('extensions.navigator.new-entry').setup('a')
 end
 
