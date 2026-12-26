@@ -32,7 +32,7 @@ return {
     --   end, procs)
     -- end
 
-    local tmux = require('config.opencode.tmux').new({})
+    local tmux = require('config.archive.opencode.tmux').new({})
     vim.g.opencode_opts = {
       server = {
         start = function()
