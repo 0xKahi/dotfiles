@@ -1,6 +1,6 @@
 return {
-  -- '0xKahi/decor.nvim',
-  dir = '/Users/kahi/Desktop/code/plugins/neovim/decor.nvim',
+  '0xKahi/decor.nvim',
+  -- dir = '/Users/kahi/Desktop/code/plugins/neovim/decor.nvim',
   event = { 'BufReadPre', 'BufNewFile' },
   init = function()
     vim.o.winwidth = 10
@@ -55,6 +55,19 @@ return {
       enable = true,
       ignored_events = { 'WinScrolled', 'CursorMoved' },
       hide_cursor = true,
+    },
+    illuminate = {
+      under_cursor = false,
+      ignore = {
+        filetype = {
+          'Outline',
+          'TelescopePrompt',
+          'neo-tree',
+          'harpoon',
+          'NeogitStatus',
+          'trouble',
+        },
+      },
     },
   },
 }
