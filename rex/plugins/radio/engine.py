@@ -35,11 +35,12 @@ def load_transcriber():
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     from mlx_audio.stt import load
 
+    language = os.environ.get("REX_RADIO_LANGUAGE", "auto")
     model = load(MODEL, revision=REVISION)
 
     def transcribe(audio, sample_rate):
         result = model.generate(
-            audio, sample_rate=sample_rate, language="auto", transcript_mode="clean"
+            audio, sample_rate=sample_rate, language=language, transcript_mode="clean"
         )
         return result.text
 

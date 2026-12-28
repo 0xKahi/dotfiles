@@ -232,7 +232,12 @@ local function create(b)
   -- A restored pane never silently reopens the microphone. Keep text out of snapshots.
   c.command = b.state.opened and 'pause' or 'record'
   b.state.opened = true
-  local result, err = rex.exec({ root .. '/.venv/bin/python', root .. '/launch.py', c.command })
+  local result, err = rex.exec({
+    root .. '/.venv/bin/python',
+    root .. '/launch.py',
+    c.command,
+    rex.settings.language or 'auto',
+  })
   if not result or not result.ok then
     c.status, c.error = 'error', err or result.stderr
     return

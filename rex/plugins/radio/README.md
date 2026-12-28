@@ -41,6 +41,8 @@ Click **↩** to exit, **Ⅱ / ▶** to pause or resume, or **⧉** to copy. In 
 | ↑ or k / ↓ or j | Scroll up / down through a long transcript |
 | q | Quit Radio and stop recording. Copy the completed transcript if `copy_on_quit` is enabled. |
 
+Set `language = 'en'` in Radio’s `settings` in `~/.config/rex/init.lua` for English, or use another supported language code. Omit `language` or set it to `'auto'` for automatic detection.
+
 Set `copy_on_quit = false` in Radio’s `settings` in `~/.config/rex/init.lua` or omit the option to disable automatic copying for **q** and **↩**. Neither action changes the clipboard if the transcript is empty, blank, or cleared. Quit doesn't wait for pending audio, so press **Space** and wait for the text to appear before quitting if you want the latest segment.
 
 Minimizing the pane is **not** a pause. Audio stays in memory; the worker exchanges levels and text with Rex through a private temporary directory, removed on normal exit. Close Radio before a config reload to avoid losing an uncopied transcript.
