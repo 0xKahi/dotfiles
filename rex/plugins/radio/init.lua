@@ -6,7 +6,9 @@ local brass = style('#E9C587', nil, true)
 local grille = style('#9A7660')
 local lamp = style('#FF785D', nil, true)
 local ivory = style('#382A24', '#E6CDA5', true)
-local glass = style('#F6BD60', '#191C14')
+local low = style('green', '#191C14')
+local mid = style('yellow', '#191C14')
+local high = style('red', '#191C14')
 local ink = style('#EBD9A7', '#191C14')
 local width = rex.text.width
 local function center(s, n)
@@ -14,17 +16,39 @@ local function center(s, n)
   return (' '):rep(math.floor(pad / 2)) .. s .. (' '):rep(math.ceil(pad / 2))
 end
 
-local function wave(digits, n, y, radius)
-  local bars = {}
-  local samples = math.min(n, 80)
+-- Cumulative Braille masks from the top of each half-cell.
+local left_dots = { [0] = 0, 1, 3, 7, 71 }
+local right_dots = { [0] = 0, 8, 24, 56, 184 }
+
+local function wave(f, x, y, digits, n, rows)
+  local samples = math.min(n * 2, 80)
   digits = (('0'):rep(samples) .. digits):sub(-samples)
-  for i = 1, n do
-    local index = math.ceil(i * samples / n)
-    local level = tonumber(digits:sub(index, index)) * radius / 9
-    local delta = level - math.abs(y)
-    bars[i] = delta >= 0.5 and '█' or delta > -0.5 and (y == 0 and '─' or y < 0 and '▄' or '▀') or ' '
+  local radius = rows * 2
+  local heights = {}
+  for i = 1, n * 2 do
+    local index = math.ceil(i * samples / (n * 2))
+    heights[i] = math.ceil(tonumber(digits:sub(index, index)) * radius / 9)
   end
-  return table.concat(bars)
+
+  for row = 1, rows do
+    -- Mirror around the dot-level midpoint, even when it splits a cell.
+    local center = radius - (row - 1) * 4
+    -- A terminal cell has one foreground, so color the entire row by its midpoint.
+    local level = rows <= 2 and 0 or math.abs(center - 2) / radius
+    local color = level > 2 / 3 and high or level > 1 / 3 and mid or low
+    local function fill(dots, extent)
+      -- Keep the dot just above the midpoint lit even during silence.
+      local first = math.max(0, math.min(4, center - math.max(1, extent)))
+      local last = math.max(0, math.min(4, center + extent))
+      return dots[last] - dots[first]
+    end
+    local bars = {}
+    for i = 1, n do
+      local a, b = heights[i * 2 - 1], heights[i * 2]
+      bars[i] = utf8.char(0x2800 + fill(left_dots, a) + fill(right_dots, b))
+    end
+    f:print(x, y + row - 1, color, table.concat(bars))
+  end
 end
 
 local button_width = 5
@@ -117,17 +141,23 @@ local function draw(b, f)
   c.max_scroll = math.max(0, #lines - rows)
   c.scroll = math.min(c.scroll or 0, c.max_scroll)
   local top = c.max_scroll + 1 - c.scroll
-  for i = 1, rows do
-    local s = lines[top + i - 1] or ''
-    if recording then
-      s = wave(c.bars, n, i - math.ceil(rows / 2), math.floor(rows / 2))
-    else
-      s = s .. (' '):rep(math.max(0, n - width(s)))
+  if recording then
+    wave(f, compact and 1 or 5, compact and 2 or 4, c.bars, n, rows)
+    if not compact then
+      for i = 1, rows do
+        f:print(1, i + 3, brass, '│ │', ink, ' ')
+        f:print(w - 3, i + 3, ink, ' ', brass, '│ │')
+      end
     end
-    if compact then
-      line(i, recording and glass or ink, s)
-    else
-      line(i + 2, brass, '│ │', recording and glass or ink, ' ' .. s .. ' ', brass, '│ │')
+  else
+    for i = 1, rows do
+      local s = lines[top + i - 1] or ''
+      s = s .. (' '):rep(math.max(0, n - width(s)))
+      if compact then
+        line(i, ink, s)
+      else
+        line(i + 2, brass, '│ │', ink, ' ' .. s .. ' ', brass, '│ │')
+      end
     end
   end
   if compact then
