@@ -65,6 +65,19 @@ local function toggle_browser(ctx)
   watch_browser(ctx, split.block_ids[1], bounds)
 end
 
+-- Layer bounds use window fractions, but terminal sizes are per split.
+local function radio_bounds(node)
+  if node.split then
+    return radio_bounds(node.split.before) or radio_bounds(node.split.after)
+  end
+  local size = node.rect and JoJo.rex.get_terminal_size(node.block_id)
+  if size then
+    local w = math.min(1, 64 * node.rect[3] / size.columns)
+    local h = math.min(1, 17 * node.rect[4] / size.rows)
+    return { (1 - w) / 2, (1 - h) / 2, w, h }
+  end
+end
+
 function M.setup(opts)
   rex.action({ name = 'toggle_browser', title = 'Toggle file browser', run = toggle_browser })
   rex.action({
@@ -72,6 +85,40 @@ function M.setup(opts)
     title = 'Pick session',
     run = function(ctx)
       JoJo.float.create({ command = { 'pane-mux', 'switch-session' }, block_id = ctx.block_id })
+    end,
+  })
+  rex.action({
+    name = 'open_radio',
+    title = 'Open Radio dictation',
+    run = function()
+      local flavor = 'dev.kahi.radio'
+      for _, layer in ipairs(JoJo.float.list_layers()) do
+        for _, block in ipairs(layer.blocks or {}) do
+          if block.flavor == flavor then
+            rex.session.set_layer_state({ layer_id = layer.layer_id, state = 'normal', focus = true })
+            return
+          end
+        end
+      end
+      local view = rex.session.view({})
+      local bounds
+      for _, window in ipairs(view.windows) do
+        if window.window_id == view.active_window_id then
+          for _, layer in ipairs(window.layers) do
+            if layer.kind == 'tiled' then
+              bounds = radio_bounds(layer.layout)
+            end
+          end
+        end
+      end
+      local _, err = rex.session.new_layer({
+        bounds = bounds or { 0.275, 0.3, 0.45, 0.4 },
+        focus = true,
+        layout = rex.layout.block({ flavor = flavor }),
+      })
+      if err then
+        error(err)
+      end
     end,
   })
   JoJo.key.create_mode('navigator', {
@@ -83,6 +130,7 @@ function M.setup(opts)
       rex.bind(key('o'), 'pick_session')
       rex.bind(key('e'), 'toggle_browser')
       rex.bind(key('c'), 'lua_calculator')
+      rex.bind(key('r'), 'open_radio')
     end,
   })
   require('extensions.navigator.new-entry').setup('a')

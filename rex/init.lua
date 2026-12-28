@@ -6,3 +6,5 @@ require('jojo')
 require('keybinds')
 require('actions')
 require('extensions')
+
+rex.plugin({ name = 'kahi.radio', module = 'plugins.radio' })
