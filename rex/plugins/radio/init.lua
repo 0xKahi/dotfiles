@@ -243,6 +243,15 @@ local function create(b)
   end)
 end
 
+local function copy_transcript(b)
+  local text = b.cache.text
+  if not text or not text:find('%S') then
+    return false
+  end
+  b:copy(text)
+  return true
+end
+
 local keys = {
   space = function(b)
     local c = b.cache
@@ -264,8 +273,7 @@ local keys = {
   end,
   y = function(b)
     local c = b.cache
-    if c.text and c.text ~= '' then
-      b:copy(c.text)
+    if copy_transcript(b) then
       c.copied = true
       b:redraw()
       b:after(1.2, function()
@@ -285,7 +293,20 @@ local keys = {
     b:redraw()
   end,
   q = function(b)
-    b:close()
+    local c = b.cache
+    if c.closing then
+      return
+    end
+    if not rex.settings.copy_on_quit or not copy_transcript(b) then
+      b:close()
+      return
+    end
+    -- Let Rex deliver the clipboard update before removing the pane.
+    c.closing = true
+    send(c, 'quit')
+    b:after(0.15, function()
+      b:close()
+    end)
   end,
 }
 

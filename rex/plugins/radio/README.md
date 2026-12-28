@@ -19,7 +19,11 @@ Use an Apple Silicon Mac with [Rex](https://www.superlogical.com/rex/docs) (test
 3. These dotfiles already register Radio. For a standalone install, add this line once to `~/.config/rex/init.lua`:
 
    ```lua
-   rex.plugin({ name = 'kahi.radio', module = 'plugins.radio' })
+   rex.plugin({
+     name = 'kahi.radio',
+     module = 'plugins.radio',
+     settings = { copy_on_quit = true },
+   })
    ```
 
 4. Run `rex config check` and `rex config reload`. From a Rex terminal, run `rex block new dev.kahi.radio` to open a split. With the full dotfiles, **Ctrl+B → o → r** opens a centered float targeting 64 columns × 17 rows. Radio adapts to the available space. The Navigator shortcut lives in `rex/extensions/navigator/init.lua`, not in the standalone plugin.
@@ -35,7 +39,9 @@ Click **↩** to exit, **Ⅱ / ▶** to pause or resume, or **⧉** to copy. In 
 | y | Copy the completed transcript to the clipboard |
 | c | Clear the transcript and discard pending results. Does not stop an active recording or erase the clipboard. |
 | ↑ or k / ↓ or j | Scroll up / down through a long transcript |
-| q | Close Radio and stop recording. Copy anything you want to keep first. |
+| q | Quit Radio and stop recording. Copy the completed transcript if `copy_on_quit` is enabled. |
+
+Set `copy_on_quit = false` in Radio’s `settings` in `~/.config/rex/init.lua` or omit the option to disable automatic copying for **q** and **↩**. Neither action changes the clipboard if the transcript is empty, blank, or cleared. Quit doesn't wait for pending audio, so press **Space** and wait for the text to appear before quitting if you want the latest segment.
 
 Minimizing the pane is **not** a pause. Audio stays in memory; the worker exchanges levels and text with Rex through a private temporary directory, removed on normal exit. Close Radio before a config reload to avoid losing an uncopied transcript.
 
