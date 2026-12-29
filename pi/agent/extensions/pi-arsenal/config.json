@@ -83,6 +83,9 @@
           "provider": "anthropic",
           "modelId": "claude-sonnet-5-6",
           "reasoning": "medium"
+        },
+        "visualizer": {
+          "enabled": false
         }
       },
       "claude-megamind": {
