@@ -69,5 +69,13 @@ return {
         },
       },
     },
+    ibl = {
+      enable = true,
+      scope = {
+        show_start = false,
+        show_end = false,
+        show_exact_scope = false,
+      },
+    },
   },
 }
