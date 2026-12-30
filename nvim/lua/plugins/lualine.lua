@@ -36,11 +36,11 @@ return {
         -- },
       },
       lualine_x = {
-        {
-          require('noice').api.status.command.get,
-          cond = require('noice').api.status.command.has,
-          color = { fg = '#00FF9C' },
-        },
+        -- {
+        --   require('noice').api.status.command.get,
+        --   cond = require('noice').api.status.command.has,
+        --   color = { fg = '#00FF9C' },
+        -- },
         {
           'macro',
           fmt = function()
