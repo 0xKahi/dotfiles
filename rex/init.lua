@@ -10,5 +10,5 @@ require('extensions')
 rex.plugin({
   name = 'kahi.radio',
   module = 'plugins.radio',
-  settings = { copy_on_quit = true, language = 'en' },
+  settings = { copy_on_quit = true, language = 'auto' },
 })
