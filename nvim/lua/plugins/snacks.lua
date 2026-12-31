@@ -475,6 +475,15 @@ return {
         },
         bo = { filetype = 'snacks_notif' },
       },
+      -- input = {
+      --   bo = {
+      --     filetype = 'snacks_input',
+      --     buftype = 'prompt',
+      --   },
+      --   b = {
+      --     completion = true,
+      --   },
+      -- },
     },
   },
 }
