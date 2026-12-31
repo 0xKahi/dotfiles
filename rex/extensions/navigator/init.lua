@@ -78,6 +78,23 @@ local function radio_bounds(node)
   end
 end
 
+-- The invoking client may be viewing a different window from the session's active one.
+local function radio_window(view, block_id)
+  for _, window in ipairs(view.windows) do
+    if not block_id and window.window_id == view.active_window_id then
+      return window
+    end
+    for _, layer in ipairs(window.layers) do
+      for _, block in ipairs(layer.blocks or {}) do
+        if block.block_id == block_id then
+          return window
+        end
+      end
+    end
+  end
+  error('Could not find the invoking window for Radio')
+end
+
 function M.setup(opts)
   rex.action({ name = 'toggle_browser', title = 'Toggle file browser', run = toggle_browser })
   rex.action({
@@ -90,28 +107,24 @@ function M.setup(opts)
   rex.action({
     name = 'open_radio',
     title = 'Open Radio dictation',
-    run = function()
+    run = function(ctx)
       local flavor = 'dev.kahi.radio'
-      for _, layer in ipairs(JoJo.float.list_layers()) do
-        for _, block in ipairs(layer.blocks or {}) do
-          if block.flavor == flavor then
-            rex.session.set_layer_state({ layer_id = layer.layer_id, state = 'normal', focus = true })
-            return
-          end
-        end
-      end
-      local view = rex.session.view({})
+      local window = radio_window(rex.session.view({}), ctx.block_id)
       local bounds
-      for _, window in ipairs(view.windows) do
-        if window.window_id == view.active_window_id then
-          for _, layer in ipairs(window.layers) do
-            if layer.kind == 'tiled' then
-              bounds = radio_bounds(layer.layout)
+      for _, layer in ipairs(window.layers) do
+        if layer.kind == 'floating' then
+          for _, block in ipairs(layer.blocks or {}) do
+            if block.flavor == flavor then
+              rex.session.set_layer_state({ layer_id = layer.layer_id, state = 'normal', focus = true })
+              return
             end
           end
+        elseif layer.kind == 'tiled' then
+          bounds = radio_bounds(layer.layout)
         end
       end
       local _, err = rex.session.new_layer({
+        window_id = window.window_id,
         bounds = bounds or { 0.275, 0.3, 0.45, 0.4 },
         focus = true,
         layout = rex.layout.block({ flavor = flavor }),
