@@ -417,9 +417,6 @@ local keys = {
   end,
 }
 
-keys.j = keys.down
-keys.k = keys.up
-
 rex.block_type({
   name = 'dev.kahi.radio',
   title = 'Radio',
@@ -428,7 +425,14 @@ rex.block_type({
   close = function(b)
     send(b.cache, 'quit')
   end,
-  keys = keys,
+  methods = {
+    toggle = { title = 'Pause or resume recording', keys = 'space', run = keys.space },
+    clear_transcript = { title = 'Clear transcript', keys = 'c', run = keys.c },
+    copy_transcript = { title = 'Copy transcript', keys = 'y', run = keys.y },
+    scroll_up = { title = 'Scroll up', keys = { 'up', 'k' }, run = keys.up },
+    scroll_down = { title = 'Scroll down', keys = { 'down', 'j' }, run = keys.down },
+    quit = { title = 'Quit Radio', keys = 'q', run = keys.q },
+  },
   on = {
     mouse = function(b, event)
       local c = b.cache
