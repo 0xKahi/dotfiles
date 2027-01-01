@@ -17,6 +17,9 @@
         "layout": "snap-right"
       }
     },
+    "widget": {
+      "default_view": "compact"
+    },
     "externalHarnesses": [
       "claude",
       "gemini",
