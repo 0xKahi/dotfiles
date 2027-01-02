@@ -1,0 +1,40 @@
+#!/bin/zsh -f
+# Called directly by non-interactive tools as well as ZLE.
+source "${0:A:h}/platform.zsh" || exit 1
+
+unavailable() {
+  print -u2 -r -- "desktop: $1 unavailable on $DOTFILES_PLATFORM (check dependencies and desktop interop)"
+  exit 1
+}
+
+action=$1
+target=$2
+case "$action" in
+  copy|paste) ;;
+  open|reveal) [[ -n "$target" ]] || unavailable "empty target" ;;
+  *) print -u2 'usage: desktop copy|paste|open TARGET [APP]|reveal DIRECTORY'; exit 2 ;;
+esac
+
+case "$DOTFILES_PLATFORM:$action" in
+  macos:copy) pbcopy ;;
+  macos:paste) pbpaste ;;
+  macos:open)
+    if [[ -n "$3" ]]; then
+      open -a "$3" -- "$target"
+    else
+      open -- "$target"
+    fi ;;
+  macos:reveal) open -- "$target" ;;
+  wsl:copy) win32yank.exe -i --crlf ;;
+  wsl:paste) win32yank.exe -o --lf ;;
+  wsl:open) wslview "$target" ;;
+  wsl:reveal)
+    directory=$(wslpath -w "$target") && [[ -n "$directory" ]] || unavailable wslpath
+    explorer.exe "$directory"
+    # Explorer also returns 1 after successfully opening a folder.
+    (( $? <= 1 )) ;;
+  linux:copy) wl-copy ;;
+  linux:paste) wl-paste --no-newline ;;
+  linux:open|linux:reveal) xdg-open "$target" ;;
+  *) unavailable "$action" ;;
+esac || unavailable "$action"

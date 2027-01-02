@@ -134,8 +134,13 @@ function M.setup(key)
     end
 
     -- Only a standalone action can open rex.ui.input, not a key callback.
+    local bin = JoJo.rex.rex_bin()
+    if not bin then
+      rex.log('error', 'new_entry: rex CLI not found')
+      return false
+    end
     local _, err = rex.exec.start({
-      JoJo.rex.rex_bin_dir .. '/rex',
+      bin,
       'do',
       'new_entry',
       '-s',

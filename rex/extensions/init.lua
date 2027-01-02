@@ -22,14 +22,17 @@ return {
       },
       update_tools = {
         description = 'Update tools',
-        batch = {
-          { 'jojo', 'refresh' },
-          { 'llw', 'upgrade' },
-          { 'bash', '~/.config/rex/scripts/pane-mux-update.sh' },
-          { 'cd', '~/dotfiles', '&&', 'jojo', 'wt', 'pull' },
-          { 'pi', 'update', '&&', 'pi', 'update', '--extensions' },
-          { 'cd', '~/Desktop/code/jojo/jojo-root', '&&', 'jojo', 'wt', 'pull' },
-        },
+        batch = function()
+          local jojo_root = JoJo.rex.get_code_home() .. '/jojo/jojo-root'
+          return {
+            { 'jojo', 'refresh' },
+            { 'llw', 'upgrade' },
+            { 'bash', '~/.config/rex/scripts/pane-mux-update.sh' },
+            { 'cd', '~/dotfiles', '&&', 'jojo', 'wt', 'pull' },
+            { 'pi', 'update', '&&', 'pi', 'update', '--extensions' },
+            { 'cd', "'" .. jojo_root:gsub("'", "'\\''") .. "'", '&&', 'jojo', 'wt', 'pull' },
+          }
+        end,
       },
       openspec = {
         description = 'Update openspec projects',

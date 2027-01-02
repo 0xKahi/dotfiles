@@ -24,10 +24,8 @@ echo -ne '\e[5 q' # Use beam shape cursor on startup
 # Yank to the system clipboard
 function vi-yank-xclip {
   zle vi-yank
-  if command -v pbcopy &>/dev/null; then
-    echo "$CUTBUFFER" | pbcopy
-  elif command -v wl-copy &>/dev/null; then
-    echo "$CUTBUFFER" | wl-copy
+  if ! printf '%s' "$CUTBUFFER" | "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/desktop" copy 2>/dev/null; then
+    zle -M 'System clipboard unavailable; text remains in the Zsh kill buffer'
   fi
 }
 
