@@ -6,7 +6,11 @@ local function watch_browser(ctx, id, bounds)
   local config = os.getenv('REX_CONFIG')
     or ((os.getenv('XDG_CONFIG_HOME') or os.getenv('HOME') .. '/.config') .. '/rex/init.lua')
   local script = config:match('^(.*)/') .. '/extensions/navigator/watch.lua'
-  local argv = { JoJo.rex.rex_bin_dir .. '/rex' }
+  local bin = JoJo.rex.rex_bin()
+  if not bin then
+    error('navigator: rex CLI not found')
+  end
+  local argv = { bin }
   if ctx.server then
     argv[#argv + 1] = '-S'
     argv[#argv + 1] = ctx.server

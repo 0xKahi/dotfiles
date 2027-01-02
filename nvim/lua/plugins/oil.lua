@@ -18,6 +18,10 @@ out.join('\n');
 -- but supports multiple files. Entries are inserted as pending buffer lines; nothing is copied until `:w`.
 -- NOTE: relies on oil internals (cache/view/util), mirroring oil/clipboard.lua `paste_paths`.
 local function paste_from_finder()
+  if vim.fn.has('mac') == 0 or vim.fn.executable('osascript') == 0 then
+    vim.notify('Oil: Finder file paste requires macOS', vim.log.levels.WARN)
+    return
+  end
   local oil = require('oil')
   if not oil.get_current_dir() then
     vim.notify('Oil: paste only works in local directories', vim.log.levels.WARN)

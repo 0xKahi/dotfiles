@@ -12,7 +12,7 @@ if [[ -n ~/.zcompdump(#qN.mh-1) ]]; then
   # compinit # skips none use this when you want to regenerate .zcompdump
 else
   # Workbrew-managed Homebrew (work Macs) is owned by `workbrew`, which compaudit flags and prompts about; -u trusts it
-  if [[ ! -e /opt/homebrew || -O /opt/homebrew ]]; then compinit; else compinit -u; fi
+  if [[ "$DOTFILES_PLATFORM" != macos || ! -e /opt/homebrew || -O /opt/homebrew ]]; then compinit; else compinit -u; fi
   # printf "\e[105;30mDEBUG\e[0m .zcompdump regenerated \e[33m[%s]\e[0m\n" "$(date '+%H:%M:%S')"
 fi
 
@@ -28,19 +28,20 @@ autoload -Uz add-zsh-hook
 #source $ZSH/oh-my-zsh.sh
 
 # ================ Setup ghosstty shell interagtion ===========================
-if [ -n "${GHOSTTY_RESOURCES_DIR}" ]; then
+if [[ -r "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration" ]]; then
     builtin source "${GHOSTTY_RESOURCES_DIR}/shell-integration/zsh/ghostty-integration"
 fi
 # =============================== end =========================================
 
 # load starship prompt
-eval "$(starship init zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
 
 # load fzf
-eval "$(fzf --zsh)"
-# load fzf theme and keybindings
-[ -f "$HOME/.config/zsh/configs/fzf-config.zsh" ] && source "$HOME/.config/zsh/configs/fzf-config.zsh"
-
+if [[ -t 0 && -o zle ]] && (( $+commands[fzf] )) && _fzf_init=$(fzf --zsh 2>/dev/null); then
+  eval "$_fzf_init"
+  source "$XDG_CONFIG_HOME/zsh/configs/fzf-config.zsh"
+fi
+unset _fzf_init
 
 # =========== Open buffer line in editor ===================
 autoload -Uz edit-command-line 
@@ -58,40 +59,32 @@ _lazy_atuin() {
 }
 
 # Register the lazy loader to run before the first prompt appears
-add-zsh-hook precmd _lazy_atuin
+(( $+commands[atuin] )) && add-zsh-hook precmd _lazy_atuin
 # ====================== end ===============================
 
 # ================ Lazy load zoxide ========================
 # - defers initialization until first use of z/zi/zoxide commands
 # - This improves shell startup time by ~10-30ms
-zoxide() {
-  unfunction z zi zoxide 2>/dev/null  # Remove placeholder functions
-  eval "$(command zoxide init zsh)"   # Initialize zoxide (using 'command' to call real binary)
-  zoxide "$@"                         # Execute the real zoxide command
-}
-
-z() {
-  unfunction z zi zoxide 2>/dev/null  # Remove placeholder functions (silencing errors if already removed)
-  eval "$(zoxide init zsh)"           # Initialize zoxide and create real z/zi functions
-  z "$@"                              # Execute the real z command with original arguments
-}
-
-zi() {
-  unfunction z zi zoxide 2>/dev/null  # Remove placeholder functions
-  eval "$(zoxide init zsh)"           # Initialize zoxide
-  zi "$@"                             # Execute the real zi command (interactive picker)
-}
+if (( $+commands[zoxide] )); then
+  function z zi zoxide {
+    local cmd="$0"
+    unfunction z zi zoxide
+    eval "$(command zoxide init zsh)"
+    "$cmd" "$@"
+  }
+else
+  z() { builtin cd -- "$@"; }
+fi
 # ====================== end ===============================
 
 
 # ================ Lazy git ========================
 lg() {
-  export LAZYGIT_NEW_DIR_FILE=~/.lazygit/newdir
+  local -x LAZYGIT_NEW_DIR_FILE
+  LAZYGIT_NEW_DIR_FILE=$(mktemp) || return
   lazygit "$@"
-  if [ -f $LAZYGIT_NEW_DIR_FILE ]; then
-      cd "$(cat $LAZYGIT_NEW_DIR_FILE)"
-      rm -f $LAZYGIT_NEW_DIR_FILE > /dev/null
-  fi
+  [[ -s "$LAZYGIT_NEW_DIR_FILE" ]] && cd -- "$(<"$LAZYGIT_NEW_DIR_FILE")"
+  rm -f -- "$LAZYGIT_NEW_DIR_FILE"
 }
 # ====================== end ===============================
 
@@ -131,10 +124,12 @@ spf() {
 # ====================== end ===============================
 
 # for aerospace
-function ff() {
-  local window_id=$(aerospace list-windows --all | fzf | awk '{print $1}')
-  [[ -n "$window_id" ]] && aerospace focus --window-id "$window_id"
-}
+if [[ "$DOTFILES_PLATFORM" == macos ]]; then
+  function ff() {
+    local window_id=$(aerospace list-windows --all | fzf | awk '{print $1}')
+    [[ -n "$window_id" ]] && aerospace focus --window-id "$window_id"
+  }
+fi
 
 # create a branch off main: gcheckMain feat/abc -> git checkout -b feat/abc main
 function gcheckMain() {
@@ -159,13 +154,20 @@ export JOJO_WORKTREE_DIR=".worktree"
 # zsh menu style
 [ -f "$HOME/.config/zsh/configs/zsh-menu-style.zsh" ] && source "$HOME/.config/zsh/configs/zsh-menu-style.zsh"
 
-# set up zsh syntax highlighting for mac
-[ -f "/opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] && source "/opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-[ -f "/opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ] && source "/opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
-
-# set up zsh syntax highlighting for linux 
-[ -f "/usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] && source "/usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-[ -f "/usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ] && source "/usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+if [[ "$DOTFILES_PLATFORM" == macos ]]; then
+  _plugin_roots=(/opt/homebrew/share)
+else
+  _plugin_roots=(/usr/share /usr/share/zsh/plugins)
+fi
+for _plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  for _root in "${_plugin_roots[@]}"; do
+    if [[ -r "$_root/$_plugin/$_plugin.zsh" ]]; then
+      source "$_root/$_plugin/$_plugin.zsh"
+      break
+    fi
+  done
+done
+unset _plugin_roots _plugin _root
 
 # enable vi mode
 [ -f "$HOME/.config/zsh/configs/vi-mode.zsh" ] && source "$HOME/.config/zsh/configs/vi-mode.zsh"

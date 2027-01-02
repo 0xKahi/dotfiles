@@ -97,54 +97,139 @@ function M.get_cwd(block_id)
   return foreground or shell
 end
 
---- Folder holding the `rex` CLI. Rex sets REX_BIN_DIR in terminals but not on the server itself.
-M.rex_bin_dir = os.getenv('REX_BIN_DIR')
-  or (
-    os.getenv('HOME')
-    .. '/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS'
-  )
+--- Whether the Rex server (where this Lua and `rex.exec` run) is on macOS. Cached in `JoJo.store`.
+---@return boolean
+local function is_darwin()
+  local cached = JoJo.store:get('is_darwin')
+  if cached ~= nil then
+    return cached
+  end
+  local r = rex.exec({ 'uname', '-s' })
+  if not (r and r.ok) then
+    return false
+  end
+  local darwin = r.stdout:match('^Darwin') ~= nil
+  JoJo.store:set('is_darwin', darwin)
+  return darwin
+end
 
---- PATH as your interactive login shell sees it (.zshenv, .zprofile and .zshrc), plus the `rex` CLI.
---- The Rex server runs with launchd's bare PATH, so commands from `rex.exec` can't find Homebrew tools
---- or `rex` without this. Resolved once by starting `$SHELL -lic` and cached in `JoJo.store` under `shell_path`.
+---@param path string
+---@return boolean
+local function is_executable(path)
+  local r = rex.exec({ '/bin/sh', '-c', '[ -f "$1" ] && [ -x "$1" ]', 'sh', path })
+  return r ~= nil and r.ok
+end
+
+--- `rex` inside the inherited REX_BIN_DIR, when it is executable. Rex sets the variable in terminals
+--- but not on the server itself.
+---@return string?
+local function env_rex()
+  local dir = os.getenv('REX_BIN_DIR')
+  if dir and dir ~= '' and is_executable(dir .. '/rex') then
+    return dir .. '/rex'
+  end
+end
+
+--- PATH and CODE_HOME as your interactive login shell sees them (.zshenv, .zprofile and .zshrc).
+--- Resolved by starting `$SHELL -lic` once and cached in `JoJo.store` under `login_env`. Failures are not cached.
 ---@param refresh? boolean re-run the shell instead of using the cached value
----@return string path
-function M.get_shell_path(refresh)
-  local cached = JoJo.store:get('shell_path')
+---@return { path: string, code_home: string }?
+local function login_env(refresh)
+  local cached = JoJo.store:get('login_env')
   if cached ~= nil and not refresh then
     return cached
   end
 
-  local fallback = table.concat({ '/opt/homebrew/bin', M.rex_bin_dir, os.getenv('PATH') or '/usr/bin:/bin' }, ':')
-  local marker = '__JOJO_PATH__'
-  -- interactive startup can print escape sequences, so fence PATH between markers
-  local result, err = rex.exec(
-    { os.getenv('SHELL') or '/bin/zsh', '-lic', 'print -r -- "' .. marker .. '${PATH}' .. marker .. '"' },
-    { env = { REX_BIN_DIR = M.rex_bin_dir }, stdin = '', stderr = false, timeout = 5 }
-  )
+  local path_mark, home_mark = '__JOJO_PATH__', '__JOJO_CODE_HOME__'
+  -- interactive startup can print escape sequences, so fence values between markers
+  local script = ('printf %%s "%s${PATH}%s%s${CODE_HOME}%s"'):format(path_mark, path_mark, home_mark, home_mark)
+  local result, err = rex.exec({ os.getenv('SHELL') or '/bin/zsh', '-lic', script }, {
+    stdin = '',
+    stderr = false,
+    timeout = 5,
+  })
 
-  local path = result and result.ok and result.stdout:match(marker .. '(.-)' .. marker)
+  local path = result and result.ok and result.stdout:match(path_mark .. '(.-)' .. path_mark)
   if not path or path == '' then
     rex.log(
       'warn',
       'jojo: could not read shell PATH (' .. tostring(err or (result and result.code)) .. '), using fallback'
     )
-    return fallback
+    return nil
   end
 
-  if not path:find(M.rex_bin_dir, 1, true) then
-    path = M.rex_bin_dir .. ':' .. path
-  end
+  local env = { path = path, code_home = result.stdout:match(home_mark .. '(.-)' .. home_mark) or '' }
+  JoJo.store:set('login_env', env)
+  return env
+end
 
-  JoJo.store:set('shell_path', path)
+--- Locate the `rex` CLI: inherited REX_BIN_DIR, then the login PATH, then the app bundle on macOS.
+function M.rex_bin(skip_login)
+  local cached = JoJo.store:get('rex_bin')
+  if cached then
+    return cached
+  end
+  local found = env_rex()
+  if found then
+    JoJo.store:set('rex_bin', found)
+    return found
+  end
+  local env = not skip_login and login_env()
+  if env then
+    local r = rex.exec({ '/bin/sh', '-c', 'PATH=$1; command -v rex', 'sh', env.path })
+    found = r and r.ok and r.stdout:match('^(/[^\n]+)')
+  end
+  if not found and is_darwin() then
+    local bundle = os.getenv('HOME')
+      .. '/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex'
+    if is_executable(bundle) then
+      found = bundle
+    end
+  end
+  if env then
+    JoJo.store:set('rex_bin', found)
+  end
+  return found
+end
+
+--- Login PATH for other tools. The server may start with a minimal PATH.
+function M.get_shell_path(refresh)
+  if refresh then
+    JoJo.store:set('rex_bin', nil)
+  end
+  local env = login_env(refresh)
+  local path = env and env.path or os.getenv('PATH') or '/usr/bin:/bin'
+  if not env and is_darwin() then
+    path = '/opt/homebrew/bin:' .. path
+  end
+  -- Don't pay a second login timeout if this probe failed.
+  local bin = M.rex_bin(not env)
+  local dir = bin and bin:match('^(.*)/')
+  if dir and not (':' .. path .. ':'):find(':' .. dir .. ':', 1, true) then
+    path = dir .. ':' .. path
+  end
   return path
+end
+
+--- Workspace root: inherited CODE_HOME, then the login shell's, then the platform default.
+---@return string dir
+function M.get_code_home()
+  local inherited = os.getenv('CODE_HOME')
+  if inherited and inherited ~= '' then
+    return inherited
+  end
+  local env = login_env()
+  if env and env.code_home ~= '' then
+    return env.code_home
+  end
+  return os.getenv('HOME') .. (is_darwin() and '/Desktop/code' or '/code')
 end
 
 --- Run a server API call detached after a short delay.
 --- Workaround for Rex macOS bug (#1573463677779181669): closing the rex.ui.pick palette
 --- restores focus to the pre-palette pane after the action returns, undoing focus changes
 --- and reopening a just-minimized focused float.
---- `rex.exec` always runs on the home Mac, so for a remote session (`ctx.server` set) the call needs
+--- `rex.exec` always runs on the home server, so for a remote session (`ctx.server` set) the call needs
 --- `-S <host>` or the home server rejects the remote session ID.
 ---@param ctx table action context (uses `session_id` and `server`)
 ---@param method string server API method name, e.g. 'session.focus_block'
@@ -152,7 +237,11 @@ end
 ---@param delay? number seconds to wait before calling, defaults to 0.15
 function M.deferred_api_call(ctx, method, payload, delay)
   local argv = { '/bin/sh', '-c', 'sleep "$1" && shift && exec "$@"', 'jojo-deferred-api', tostring(delay or 0.15) }
-  argv[#argv + 1] = M.rex_bin_dir .. '/rex'
+  local bin = M.rex_bin()
+  if not bin then
+    error('jojo: rex CLI not found; set REX_BIN_DIR or add rex to your login PATH', 0)
+  end
+  argv[#argv + 1] = bin
   if ctx.server then
     argv[#argv + 1] = '-S'
     argv[#argv + 1] = ctx.server
@@ -165,8 +254,12 @@ end
 
 --- This Mac app's client label (Settings > General > Client Info).
 --- Read from the app's defaults, since actions run on the home server on the same Mac.
+--- Always nil when the home server is not macOS.
 ---@return string? label
 function M.app_label()
+  if not is_darwin() then
+    return nil
+  end
   local r = rex.exec({ 'defaults', 'read', 'com.superlogical.rex', 'rex.client.label' })
   if r and r.ok then
     local label = r.stdout:gsub('%s+$', '')
@@ -182,6 +275,9 @@ end
 ---@return string? client_id
 ---@return string? err
 function M.remote_client_id(ctx)
+  if not is_darwin() then
+    return nil, 'remote client actions are unsupported: client label discovery needs a macOS home server'
+  end
   local label = M.app_label()
   if not label then
     return nil, 'set a client label in Settings > General > Client Info'

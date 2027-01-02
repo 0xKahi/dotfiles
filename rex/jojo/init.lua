@@ -25,12 +25,14 @@ setmetatable(JoJo, {
   end,
 })
 
----@alias JoJoStoreKey "shell_path" | "log"
+---@alias JoJoStoreKey "login_env" | "rex_bin" | "is_darwin" | "log"
 
 ---@class jojo.store
 JoJo.store = {
   _cache = {
-    shell_path = nil,
+    login_env = nil,
+    rex_bin = nil,
+    is_darwin = nil,
     log = nil,
   },
 
